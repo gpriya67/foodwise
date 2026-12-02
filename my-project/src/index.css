@@ -1,0 +1,68 @@
+@import "tailwindcss";
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #1f2020;
+  margin: 0;
+}
+
+@keyframes spin-slow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+@theme {
+  --color-primary: #33302d;
+  --color-secondary: #c8102e;
+}
+
+.meal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+.meal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.meal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.meal-scroll::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 9999px;
+}
+
+.rating-track {
+  animation: rating-scroll 30s linear infinite;
+}
+
+.rating-marquee:hover .rating-track {
+  animation-play-state: paused;
+}
+
+@keyframes rating-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rating-track {
+    animation: none;
+  }
+  .rating-marquee {
+    overflow-x: auto;
+  }
+}
