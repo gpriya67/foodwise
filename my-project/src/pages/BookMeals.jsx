@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { getFood, createFood, updateFood, deleteFood } from "../api/food.api";
 import {
@@ -278,6 +279,7 @@ const Row = ({ label, value }) => (
 );
 
 const BookMeals = () => {
+  const navigate = useNavigate();
   const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const now = new Date();
   const [foodList, setFoodList] = useState([]);
@@ -322,11 +324,22 @@ const BookMeals = () => {
   }, [fetchFood]);
 
   const fetchMyBookings = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setMyBookings([]);
+      return;
+    }
     try {
       const res = await getMyBookings();
       const list = Array.isArray(res) ? res : res?.data;
       setMyBookings(Array.isArray(list) ? list : []);
     } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setMyBookings([]);
+        return;
+      }
       console.error("My bookings error:", err);
     }
   }, []);
@@ -441,6 +454,13 @@ const BookMeals = () => {
   const handleConfirm = async () => {
     if (!canConfirm) return;
 
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.error("Please login first to book a meal.");
+      navigate("/login");
+      return;
+    }
+
     try {
       setBookingLoading(true);
 
@@ -480,6 +500,15 @@ const BookMeals = () => {
       );
     } catch (err) {
       console.error("Booking Error:", err);
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        toast.error(
+          err.response?.data?.message || "Session expired. Please login again.",
+        );
+        navigate("/login");
+        return;
+      }
       toast.error(getErrorMessage(err, "Booking failed. Please try again."));
       if (err.response?.status === 409) fetchMyBookings();
     } finally {
